@@ -1,114 +1,30 @@
 /**
- * Alibaba Cloud Intelligent Speech Interaction — file transcription.
- * @see https://help.aliyun.com/zh/isi/developer-reference/node-js-demo
+ * Alibaba Cloud Intelligent Speech Interaction — file transcription ASR provider.
  */
-import { createRequire } from 'node:module';
 import { getConfig } from '../../../config.js';
 import { sleep } from '../../../utils/link.js';
 import {
+  AliyunNlsFiletransClient,
+  resolveIsiTaskOutcome,
+} from '../aliyun-nls/index.js';
+import {
   buildResponse,
   type AsrProvider,
-  type AsrSegment,
   type AsrTranscribeRequest,
   type AsrTranscribeResponse,
 } from '../types.js';
 
-const require = createRequire(import.meta.url);
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const Client = require('aliyun-nls-filetrans') as new (config: {
-  accessKeyId: string;
-  secretAccessKey: string;
-  endpoint: string;
-  apiVersion: string;
-}) => IsiClient;
-
-interface IsiClient {
-  submitTask(
-    params: { Task: string },
-    options?: { method?: string },
-  ): Promise<{ TaskId: string; StatusText?: string }>;
-  getTaskResult(params: { TaskId: string }): Promise<IsiTaskResult>;
-}
-
-interface IsiTaskResult {
-  TaskId: string;
-  StatusText: 'RUNNING' | 'QUEUEING' | 'SUCCESS' | 'FAILED' | string;
-  Result?: string;
-  StatusCode?: number;
-}
-
-interface IsiSentence {
-  Text?: string;
-  BeginTime?: number;
-  EndTime?: number;
-}
-
-interface IsiResultPayload {
-  Sentences?: IsiSentence[];
-}
-
-function createIsiClient(): IsiClient {
+function createNlsClient(): AliyunNlsFiletransClient {
   const config = getConfig();
   if (!config.ALIYUN_AK_ID || !config.ALIYUN_AK_SECRET || !config.NLS_APP_KEY) {
     throw new Error('[aliyun] 缺少 ALIYUN_AK_ID、ALIYUN_AK_SECRET 或 NLS_APP_KEY');
   }
-  return new Client({
+
+  return new AliyunNlsFiletransClient({
     accessKeyId: config.ALIYUN_AK_ID,
-    secretAccessKey: config.ALIYUN_AK_SECRET,
+    accessKeySecret: config.ALIYUN_AK_SECRET,
     endpoint: config.NLS_ENDPOINT,
-    apiVersion: '2018-08-17',
   });
-}
-
-const ISI_PENDING_STATUSES = new Set(['RUNNING', 'QUEUEING']);
-const ISI_SUCCESS_STATUSES = new Set(['SUCCESS', 'SUCCESS_WITH_NO_VALID_FRAGMENT']);
-
-export function resolveIsiTaskOutcome(taskResult: IsiTaskResult):
-  | { kind: 'pending' }
-  | { kind: 'success'; text: string; segments: AsrSegment[] }
-  | { kind: 'failure'; message: string } {
-  const status = taskResult.StatusText;
-
-  if (ISI_PENDING_STATUSES.has(status)) {
-    return { kind: 'pending' };
-  }
-
-  if (ISI_SUCCESS_STATUSES.has(status)) {
-    const { text, segments } = mapIsiResult(taskResult);
-    return { kind: 'success', text, segments };
-  }
-
-  return {
-    kind: 'failure',
-    message: `录音文件识别失败 (${status}): ${taskResult.Result ?? taskResult.StatusText}`,
-  };
-}
-
-function mapIsiResult(result: IsiTaskResult): {
-  text: string;
-  segments: AsrSegment[];
-} {
-  if (!result.Result) {
-    return { text: '', segments: [] };
-  }
-
-  try {
-    const payload = JSON.parse(result.Result) as IsiResultPayload;
-    if (payload.Sentences?.length) {
-      const segments = payload.Sentences.map((s) => ({
-        text: s.Text ?? '',
-        beginTimeMs: s.BeginTime,
-        endTimeMs: s.EndTime,
-      }));
-      return {
-        text: segments.map((s) => s.text).join(''),
-        segments,
-      };
-    }
-    return { text: result.Result, segments: [] };
-  } catch {
-    return { text: result.Result, segments: [] };
-  }
 }
 
 async function transcribeWithAliyun(
@@ -120,19 +36,12 @@ async function transcribeWithAliyun(
   }
 
   const config = getConfig();
-  const client = createIsiClient();
+  const client = createNlsClient();
 
-  const submitResponse = await client.submitTask(
-    {
-      Task: JSON.stringify({
-        appkey: config.NLS_APP_KEY,
-        file_link: fileLink,
-        version: '4.0',
-        enable_sample_rate_adaptive: true,
-      }),
-    },
-    { method: 'POST' },
-  );
+  const submitResponse = await client.submitTask({
+    appKey: config.NLS_APP_KEY!,
+    fileLink,
+  });
 
   const taskId = submitResponse.TaskId;
   if (!taskId) {
@@ -144,7 +53,7 @@ async function transcribeWithAliyun(
   while (Date.now() < deadline) {
     await sleep(config.ASR_POLL_INTERVAL_MS);
 
-    const taskResult = await client.getTaskResult({ TaskId: taskId });
+    const taskResult = await client.getTaskResult(taskId);
     const outcome = resolveIsiTaskOutcome(taskResult);
 
     if (outcome.kind === 'success') {

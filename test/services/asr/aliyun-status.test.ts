@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveIsiTaskOutcome } from '../../../src/services/asr/providers/aliyun.js';
+import { resolveIsiTaskOutcome } from '../../../src/services/asr/aliyun-nls/task-outcome.js';
 
 describe('resolveIsiTaskOutcome', () => {
   it('treats RUNNING and QUEUEING as pending', () => {

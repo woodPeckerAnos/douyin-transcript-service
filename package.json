@@ -21,7 +21,6 @@
     "@koa/bodyparser": "^6.1.0",
     "@koa/router": "^15.6.0",
     "ali-oss": "^6.23.0",
-    "aliyun-nls-filetrans": "^1.0.1",
     "axios": "^1.18.0",
     "dotenv": "^17.4.2",
     "fluent-ffmpeg": "^2.1.3",
