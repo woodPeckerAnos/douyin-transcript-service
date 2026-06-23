@@ -18,27 +18,34 @@ export function mapIsiResult(result: IsiTaskResult): {
   text: string;
   segments: AsrSegment[];
 } {
-  if (!result.Result) {
+  if (result.Result == null || result.Result === '') {
     return { text: '', segments: [] };
   }
 
-  try {
-    const payload = JSON.parse(result.Result) as IsiResultPayload;
-    if (payload.Sentences?.length) {
-      const segments = payload.Sentences.map((s) => ({
-        text: s.Text ?? '',
-        beginTimeMs: s.BeginTime,
-        endTimeMs: s.EndTime,
-      }));
-      return {
-        text: segments.map((s) => s.text).join(''),
-        segments,
-      };
-    }
-    return { text: result.Result, segments: [] };
-  } catch {
-    return { text: result.Result, segments: [] };
+  const payload = parseIsiResultPayload(result.Result);
+  if (payload.Sentences?.length) {
+    const segments = payload.Sentences.map((s) => ({
+      text: s.Text ?? '',
+      beginTimeMs: s.BeginTime,
+      endTimeMs: s.EndTime,
+    }));
+    return {
+      text: segments.map((s) => s.text).join(''),
+      segments,
+    };
   }
+
+  return {
+    text: typeof result.Result === 'string' ? result.Result : '',
+    segments: [],
+  };
+}
+
+function parseIsiResultPayload(result: IsiTaskResult['Result']): IsiResultPayload {
+  if (typeof result === 'string') {
+    return JSON.parse(result) as IsiResultPayload;
+  }
+  return result as IsiResultPayload;
 }
 
 export function resolveIsiTaskOutcome(taskResult: IsiTaskResult):

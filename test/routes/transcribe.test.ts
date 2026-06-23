@@ -72,6 +72,7 @@ describe('HTTP routes', () => {
       total: 1,
       success: 1,
       failed: 0,
+      skipped: 0,
       results: [
         {
           index: 0,

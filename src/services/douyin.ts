@@ -148,6 +148,12 @@ export async function parseDouyinShareLink(
   return { ...info, shareUrl: extractUrlFromShareText(shareTextOrUrl) };
 }
 
+export async function resolveVideoIdFromInput(
+  shareTextOrUrl: string,
+): Promise<string> {
+  return extractVideoId(shareTextOrUrl);
+}
+
 export async function downloadDouyinVideo(
   shareTextOrUrl: string,
 ): Promise<DownloadedDouyinVideo> {

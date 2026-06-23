@@ -38,6 +38,7 @@ const configSchema = z
       .string()
       .default('https://filetrans.cn-shanghai.aliyuncs.com'),
     OSS_REGION: optionalString,
+    OSS_ENDPOINT: optionalString,
     OSS_BUCKET: optionalString,
     OSS_PREFIX: z.string().default('douyin-audio/'),
     // Volcano Engine ASR

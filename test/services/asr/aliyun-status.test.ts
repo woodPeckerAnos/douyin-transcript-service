@@ -27,6 +27,22 @@ describe('resolveIsiTaskOutcome', () => {
     });
   });
 
+  it('parses object Result payloads from pop-core json-bigint', () => {
+    const outcome = resolveIsiTaskOutcome({
+      TaskId: '1',
+      StatusText: 'SUCCESS',
+      Result: {
+        Sentences: [{ Text: '对象结果', BeginTime: 10, EndTime: 20 }],
+      },
+    });
+
+    expect(outcome).toEqual({
+      kind: 'success',
+      text: '对象结果',
+      segments: [{ text: '对象结果', beginTimeMs: 10, endTimeMs: 20 }],
+    });
+  });
+
   it('treats SUCCESS_WITH_NO_VALID_FRAGMENT as success with empty text', () => {
     const outcome = resolveIsiTaskOutcome({
       TaskId: '1',

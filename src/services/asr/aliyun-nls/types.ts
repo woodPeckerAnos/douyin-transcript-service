@@ -2,7 +2,7 @@
 export interface IsiTaskResult {
   TaskId: string;
   StatusText: string;
-  Result?: string;
+  Result?: string | Record<string, unknown>;
   StatusCode?: number;
   RequestId?: string;
 }
