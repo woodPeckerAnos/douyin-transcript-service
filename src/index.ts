@@ -1,9 +1,13 @@
 import Koa from 'koa';
 import bodyParser from '@koa/bodyparser';
 import { initDatabase } from './db/migrate.js';
+import { getLogger, LOG_SERVICE } from './logging/index.js';
+import { httpLogMiddleware } from './logging/http-middleware.js';
 import { transcribeRouter } from './routes/transcribe.js';
 import { getConfig, getPort } from './config.js';
 import { getAsrProvider } from './services/asr/index.js';
+
+const log = getLogger(LOG_SERVICE.API);
 
 async function main(): Promise<void> {
   getConfig();
@@ -11,6 +15,8 @@ async function main(): Promise<void> {
   const asr = getAsrProvider();
 
   const app = new Koa();
+
+  app.use(httpLogMiddleware);
 
   app.use(async (ctx, next) => {
     try {
@@ -35,17 +41,22 @@ async function main(): Promise<void> {
 
   const port = getPort();
   app.listen(port, () => {
-    console.log(`Douyin transcript service listening on http://localhost:${port}`);
-    console.log(`  ASR provider: ${asr.id} (${asr.name})`);
-    console.log(`  POST /api/transcribe/batch  (async when TRANSCRIBE_USE_QUEUE=true)`);
-    console.log(`  GET  /api/asr/providers`);
-    console.log(`  GET  /api/storage/providers`);
-    console.log(`  GET  /health`);
-    console.log(`  Worker: npm run worker`);
+    log.info('HTTP server started', {
+      context: {
+        port,
+        asr_provider: asr.id,
+        endpoints: [
+          'POST /api/transcribe/batch',
+          'GET /api/asr/providers',
+          'GET /api/storage/providers',
+          'GET /health',
+        ],
+      },
+    });
   });
 }
 
 main().catch((error) => {
-  console.error('Failed to start server:', error);
+  log.fatal('Failed to start HTTP server', { error });
   process.exit(1);
 });

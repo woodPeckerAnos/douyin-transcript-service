@@ -1,5 +1,8 @@
 import { createWorker, type WorkerOptions } from 'job-queue';
+import { getLogger, LOG_SERVICE } from '../logging/index.js';
 import { getQueueConfig } from './config.js';
+
+const log = getLogger(LOG_SERVICE.WORKER);
 
 export function createTranscribeWorker(
   options: Partial<WorkerOptions> = {},
@@ -7,18 +10,7 @@ export function createTranscribeWorker(
   return createWorker({
     ...getQueueConfig(),
     onLog(level, message, fields) {
-      const line = JSON.stringify({
-        timestamp: new Date().toISOString(),
-        level,
-        service: 'douyin-transcript-worker',
-        message,
-        ...fields,
-      });
-      const sink =
-        level === 'error' || level === 'fatal' || level === 'warn'
-          ? process.stderr
-          : process.stdout;
-      sink.write(`${line}\n`);
+      log[level](message, fields as Parameters<typeof log.info>[1]);
     },
     ...options,
   });

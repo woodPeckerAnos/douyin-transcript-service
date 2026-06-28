@@ -1,4 +1,5 @@
 import { afterEach, vi } from 'vitest';
+import { resetLoggersForTests } from '../src/logging/index.js';
 import { resetTranscriptStorageConfigForTests } from '../src/services/transcript-storage/config.js';
 import { resetTranscriptStorageForTests } from '../src/services/transcript-storage/index.js';
 import { resetTranscriptValidationConfigForTests } from '../src/services/transcript-validation/config.js';
@@ -14,8 +15,12 @@ process.env.REQUEST_DELAY_MS ??= '0';
 process.env.TEMP_DIR ??= './test-temp';
 process.env.TRANSCRIPT_STORAGE_ENABLED ??= 'false';
 process.env.TRANSCRIPT_VALIDATION_SKIP_RECOGNIZED ??= 'false';
+process.env.LOG_LEVEL ??= 'fatal';
+process.env.LOG_FORMAT ??= 'json';
+process.env.SERVICE_NAME ??= 'douyin-transcript-test';
 
 afterEach(() => {
+  resetLoggersForTests();
   resetTranscriptStorageConfigForTests();
   resetTranscriptStorageForTests();
   resetTranscriptValidationConfigForTests();

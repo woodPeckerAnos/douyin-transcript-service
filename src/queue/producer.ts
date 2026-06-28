@@ -1,10 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { enqueueJob, type JobPayload } from 'job-queue';
+import { getLogger, LOG_SERVICE } from '../logging/index.js';
 import { getQueueConfig } from './config.js';
 import {
   JOB_TRANSCRIBE_BATCH,
   type TranscribeBatchJobPayload,
 } from './jobs.js';
+
+const log = getLogger(LOG_SERVICE.API);
 
 export interface EnqueueTranscribeBatchResult {
   messageId: string;
@@ -29,6 +32,13 @@ export async function enqueueTranscribeBatch(
     payload,
     { trigger: 'manual', traceId },
   );
+
+  log.info('Batch transcribe job enqueued', {
+    trace_id: traceId,
+    job_id: messageId,
+    job_name: JOB_TRANSCRIBE_BATCH,
+    context: { total: links.length, delay_ms: options.delayMs ?? null },
+  });
 
   return {
     messageId,

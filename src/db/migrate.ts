@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getLogger, LOG_SERVICE } from '../logging/index.js';
 import { getPool } from './pool.js';
+
+const log = getLogger(LOG_SERVICE.API);
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -42,7 +45,9 @@ export async function runMigrations(): Promise<void> {
         [file],
       );
       await client.query('COMMIT');
-      console.log(`[db] applied migration ${file}`);
+      log.info('Database migration applied', {
+        context: { migration: file },
+      });
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
@@ -54,8 +59,14 @@ export async function runMigrations(): Promise<void> {
 
 export async function initDatabase(): Promise<void> {
   if (!process.env.DATABASE_URL?.trim()) {
+    log.debug('Database initialization skipped', {
+      context: { reason: 'DATABASE_URL not configured' },
+    });
     return;
   }
+
   await runMigrations();
-  console.log('[db] PostgreSQL connected, migrations applied');
+  log.info('Database initialized', {
+    context: { provider: 'postgresql' },
+  });
 }

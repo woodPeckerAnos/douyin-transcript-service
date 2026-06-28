@@ -29,6 +29,7 @@
     "job-queue": "file:../job-queue/node",
     "koa": "^3.2.1",
     "pg": "^8.16.0",
+    "projects-log": "file:../log/node",
     "zod": "^4.4.3"
   },
   "devDependencies": {
