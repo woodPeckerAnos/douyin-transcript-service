@@ -1,0 +1,12 @@
+node_modules
+dist
+temp
+output
+.env
+.env.*
+!.env.example
+*.log
+test
+.git
+.gitignore
+README.md

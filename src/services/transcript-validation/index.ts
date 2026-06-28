@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { isDatabaseEnabled } from '../../db/pool.js';
 import { getTranscriptValidationConfig } from './config.js';
+import { DbTranscriptValidator } from './db-validator.js';
 import type {
   RecognitionIndexEntry,
   TranscriptValidator,
@@ -109,6 +111,13 @@ export function getTranscriptValidator(): TranscriptValidator {
   }
 
   const config = getTranscriptValidationConfig();
+  if (isDatabaseEnabled()) {
+    cachedValidator = new DbTranscriptValidator(
+      config.TRANSCRIPT_VALIDATION_SKIP_RECOGNIZED,
+    );
+    return cachedValidator;
+  }
+
   cachedValidator = config.TRANSCRIPT_VALIDATION_SKIP_RECOGNIZED
     ? new FileTranscriptValidator(
         true,

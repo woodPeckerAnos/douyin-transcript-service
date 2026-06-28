@@ -1,7 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { isDatabaseEnabled } from '../../db/pool.js';
 import { formatTaskTime } from '../../utils/task-time.js';
 import { getTranscriptStorageConfig } from './config.js';
+import { DbTranscriptStorage } from './db-storage.js';
 import type {
   TranscriptRecord,
   TranscriptStorage,
@@ -55,6 +57,11 @@ export function getTranscriptStorage(): TranscriptStorage {
   }
 
   const config = getTranscriptStorageConfig();
+  if (isDatabaseEnabled()) {
+    cachedStorage = new DbTranscriptStorage();
+    return cachedStorage;
+  }
+
   cachedStorage = new FileTranscriptStorage({
     enabled: config.TRANSCRIPT_STORAGE_ENABLED,
     rootDir: config.TRANSCRIPT_STORAGE_DIR,

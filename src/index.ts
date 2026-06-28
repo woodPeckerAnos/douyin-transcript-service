@@ -1,11 +1,13 @@
 import Koa from 'koa';
 import bodyParser from '@koa/bodyparser';
+import { initDatabase } from './db/migrate.js';
 import { transcribeRouter } from './routes/transcribe.js';
 import { getConfig, getPort } from './config.js';
 import { getAsrProvider } from './services/asr/index.js';
 
 async function main(): Promise<void> {
   getConfig();
+  await initDatabase();
   const asr = getAsrProvider();
 
   const app = new Koa();
