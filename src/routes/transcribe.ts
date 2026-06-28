@@ -3,12 +3,18 @@ import { z } from 'zod';
 import { processBatch } from '../services/batch-processor.js';
 import { listAsrProviders } from '../services/asr/index.js';
 import { listStorageProviders } from '../services/storage/index.js';
+import {
+  enqueueTranscribeBatch,
+  isTranscribeQueueEnabled,
+} from '../queue/index.js';
 
 const batchRequestSchema = z.object({
   links: z.array(z.string().min(1)).min(1).max(100),
   options: z
     .object({
       delayMs: z.number().int().nonnegative().optional(),
+      /** true 时同步处理；false 或未设置时在队列启用下入队 */
+      sync: z.boolean().optional(),
     })
     .optional(),
 });
@@ -37,9 +43,29 @@ transcribeRouter.post('/api/transcribe/batch', async (ctx) => {
   }
 
   const { links, options } = parsed.data;
-  ctx.body = await processBatch(links, options?.delayMs);
+  const useQueue = isTranscribeQueueEnabled() && options?.sync !== true;
+
+  if (useQueue) {
+    const enqueued = await enqueueTranscribeBatch(links, {
+      delayMs: options?.delayMs,
+    });
+    ctx.status = 202;
+    ctx.body = {
+      mode: 'async',
+      ...enqueued,
+    };
+    return;
+  }
+
+  ctx.body = {
+    mode: 'sync',
+    ...(await processBatch(links, options?.delayMs)),
+  };
 });
 
 transcribeRouter.get('/health', async (ctx) => {
-  ctx.body = { status: 'ok' };
+  ctx.body = {
+    status: 'ok',
+    queueEnabled: isTranscribeQueueEnabled(),
+  };
 });

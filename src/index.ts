@@ -37,10 +37,11 @@ async function main(): Promise<void> {
   app.listen(port, () => {
     console.log(`Douyin transcript service listening on http://localhost:${port}`);
     console.log(`  ASR provider: ${asr.id} (${asr.name})`);
-    console.log(`  POST /api/transcribe/batch`);
+    console.log(`  POST /api/transcribe/batch  (async when TRANSCRIBE_USE_QUEUE=true)`);
     console.log(`  GET  /api/asr/providers`);
     console.log(`  GET  /api/storage/providers`);
     console.log(`  GET  /health`);
+    console.log(`  Worker: npm run worker`);
   });
 }
 
