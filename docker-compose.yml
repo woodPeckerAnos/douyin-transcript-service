@@ -6,8 +6,10 @@
 services:
   api:
     build:
-      context: ..
-      dockerfile: douyin-transcript-service/Dockerfile
+      context: .
+      dockerfile: Dockerfile
+      ssh:
+        - default
     image: douyin-transcript-service:latest
     container_name: douyin-transcript-api
     restart: unless-stopped
@@ -15,14 +17,14 @@ services:
       - .env
     environment:
       NODE_ENV: production
-      TEMP_DIR: /app/douyin-transcript-service/temp
+      TEMP_DIR: /app/temp
       # 容器内 localhost 指向自身；启用 queue/db profile 时由 compose 覆盖
       REDIS_HOST: ${REDIS_HOST:-127.0.0.1}
     ports:
       - "${PORT:-3000}:3000"
     volumes:
-      - transcript-temp:/app/douyin-transcript-service/temp
-      - transcript-output:/app/douyin-transcript-service/output
+      - transcript-temp:/app/temp
+      - transcript-output:/app/output
     healthcheck:
       test:
         [
@@ -47,7 +49,7 @@ services:
     environment:
       NODE_ENV: production
       SERVICE_NAME: douyin-transcript-worker
-      TEMP_DIR: /app/douyin-transcript-service/temp
+      TEMP_DIR: /app/temp
       REDIS_HOST: redis
       TRANSCRIBE_USE_QUEUE: "true"
     depends_on:
@@ -56,8 +58,8 @@ services:
       api:
         condition: service_healthy
     volumes:
-      - transcript-temp:/app/douyin-transcript-service/temp
-      - transcript-output:/app/douyin-transcript-service/output
+      - transcript-temp:/app/temp
+      - transcript-output:/app/output
 
   redis:
     profiles: [queue]

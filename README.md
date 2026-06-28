@@ -42,7 +42,7 @@ npm start
 cp .env.example .env
 # 编辑 .env 填入阿里云凭证与 OSS 配置
 
-# 构建（会先编译 ../job-queue 与 ../log 本地依赖）
+# 构建（依赖从 GitHub 安装，需本机 SSH agent 已加载 GitHub 密钥）
 npm run docker:build
 
 # 仅 API
