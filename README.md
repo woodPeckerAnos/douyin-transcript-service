@@ -34,6 +34,34 @@ npm run build
 npm start
 ```
 
+## Docker
+
+镜像**不会**包含 `.env`（见 `.dockerignore`），启动时由 Compose 自动注入项目根目录的 `.env`。
+
+```bash
+cp .env.example .env
+# 编辑 .env 填入阿里云凭证与 OSS 配置
+
+# 构建（会先编译 ../job-queue 与 ../log 本地依赖）
+npm run docker:build
+
+# 仅 API
+npm run docker:up
+# 或: ./scripts/docker-up.sh up -d
+
+# API + Redis + Worker（异步队列）
+./scripts/docker-up.sh --profile queue up -d
+
+# 附加 PostgreSQL
+./scripts/docker-up.sh --profile db up -d
+
+# 单容器（不用 compose）
+./scripts/docker-build.sh
+./scripts/docker-run.sh
+```
+
+健康检查：`curl http://localhost:3000/health`
+
 ## API
 
 ### 健康检查

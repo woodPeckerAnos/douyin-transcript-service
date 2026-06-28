@@ -12,7 +12,11 @@
     "dev:worker": "tsx src/worker.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "docker:build": "bash scripts/docker-build.sh",
+    "docker:up": "bash scripts/docker-up.sh up -d",
+    "docker:down": "bash scripts/docker-up.sh down",
+    "docker:logs": "bash scripts/docker-up.sh logs -f"
   },
   "engines": {
     "node": ">=18"

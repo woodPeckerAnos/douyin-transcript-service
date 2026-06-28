@@ -1,0 +1,99 @@
+# 启动前：cp .env.example .env 并填入密钥
+# 默认仅 API；按需加 profile：
+#   docker compose --profile queue up -d    # + Redis + Worker
+#   docker compose --profile db up -d       # + PostgreSQL
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: douyin-transcript-service/Dockerfile
+    image: douyin-transcript-service:latest
+    container_name: douyin-transcript-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      TEMP_DIR: /app/douyin-transcript-service/temp
+      # 容器内 localhost 指向自身；启用 queue/db profile 时由 compose 覆盖
+      REDIS_HOST: ${REDIS_HOST:-127.0.0.1}
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - transcript-temp:/app/douyin-transcript-service/temp
+      - transcript-output:/app/douyin-transcript-service/output
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  worker:
+    profiles: [queue]
+    image: douyin-transcript-service:latest
+    container_name: douyin-transcript-worker
+    restart: unless-stopped
+    command: ["node", "dist/worker.js"]
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: douyin-transcript-worker
+      TEMP_DIR: /app/douyin-transcript-service/temp
+      REDIS_HOST: redis
+      TRANSCRIBE_USE_QUEUE: "true"
+    depends_on:
+      redis:
+        condition: service_started
+      api:
+        condition: service_healthy
+    volumes:
+      - transcript-temp:/app/douyin-transcript-service/temp
+      - transcript-output:/app/douyin-transcript-service/output
+
+  redis:
+    profiles: [queue]
+    image: redis:7-alpine
+    container_name: douyin-transcript-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PUBLISH_PORT:-6379}:6379"
+    volumes:
+      - transcript-redis:/data
+
+  postgres:
+    profiles: [db]
+    image: postgres:16-alpine
+    container_name: douyin-transcript-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-douyin_transcript}
+    ports:
+      - "${POSTGRES_PUBLISH_PORT:-5432}:5432"
+    volumes:
+      - transcript-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-dev} -d ${POSTGRES_DB:-douyin_transcript}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  transcript-temp:
+  transcript-output:
+  transcript-redis:
+  transcript-postgres:
