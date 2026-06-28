@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearHandlers, getHandler, type JobMessage } from 'job-queue';
 import { registerTranscribeHandlers } from '../../src/queue/handlers.js';
-import { JOB_TRANSCRIBE_BATCH } from '../../src/queue/jobs.js';
+import { JOB_FETCH_TRANSCRIPT } from '../../src/queue/jobs.js';
 
 vi.mock('../../src/services/batch-processor.js', () => ({
   processBatch: vi.fn(),
@@ -16,7 +16,7 @@ describe('registerTranscribeHandlers', () => {
     registerTranscribeHandlers();
   });
 
-  it('registers transcribe_batch handler that calls processBatch', async () => {
+  it('registers fetch_transcript handler that calls processBatch', async () => {
     vi.mocked(processBatch).mockResolvedValue({
       total: 1,
       success: 1,
@@ -25,33 +25,41 @@ describe('registerTranscribeHandlers', () => {
       results: [],
     });
 
-    const handler = getHandler(JOB_TRANSCRIBE_BATCH);
+    const handler = getHandler(JOB_FETCH_TRANSCRIPT);
     expect(handler).toBeTypeOf('function');
 
     const message: JobMessage = {
-      jobName: JOB_TRANSCRIBE_BATCH,
+      jobName: JOB_FETCH_TRANSCRIPT,
       payload: {
-        links: ['https://v.douyin.com/test/'],
-        delayMs: 0,
+        platform: 'douyin',
+        videoId: '7123456789012345678',
+        videoUrl: 'https://www.douyin.com/video/7123456789012345678',
+        sourceJob: 'douyin_search',
       },
       triggeredAt: new Date().toISOString(),
-      trigger: 'manual',
+      trigger: 'pipeline',
+      traceId: 'trace-1',
     };
 
     await handler!(message);
 
-    expect(processBatch).toHaveBeenCalledWith(['https://v.douyin.com/test/'], 0);
+    expect(processBatch).toHaveBeenCalledWith([
+      'https://www.douyin.com/video/7123456789012345678',
+    ]);
   });
 
-  it('rejects invalid payload.links', async () => {
-    const handler = getHandler(JOB_TRANSCRIBE_BATCH);
+  it('rejects missing payload.videoUrl', async () => {
+    const handler = getHandler(JOB_FETCH_TRANSCRIPT);
     await expect(
       handler!({
-        jobName: JOB_TRANSCRIBE_BATCH,
-        payload: { links: [] },
+        jobName: JOB_FETCH_TRANSCRIPT,
+        payload: {
+          platform: 'douyin',
+          videoId: '7123456789012345678',
+        },
         triggeredAt: new Date().toISOString(),
-        trigger: 'manual',
+        trigger: 'pipeline',
       }),
-    ).rejects.toThrow('payload.links 必须是非空数组');
+    ).rejects.toThrow('payload.videoUrl 必填');
   });
 });

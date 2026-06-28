@@ -1,3 +1,8 @@
+/**
+ * 解析 Douyin 视频 desc：
+ * - 提取 #标签（含 # 号，至空格或下一个 # 为止）
+ * - 剩余文本按首个空格拆为 title / description
+ */
 export interface ParsedVideoTitle {
   rawTitle: string;
   title: string;

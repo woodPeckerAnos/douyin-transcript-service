@@ -1,3 +1,7 @@
+/**
+ * ASR 提供方注册表。根据 ASR_PROVIDER env 选择 aliyun / volcano / local。
+ * requiresPublicUrl 为 true 时 batch-processor 会先上传 OSS 再提交识别。
+ */
 import { getConfig } from '../../config.js';
 import { aliyunAsrProvider } from './providers/aliyun.js';
 import { localAsrProvider } from './providers/local.js';

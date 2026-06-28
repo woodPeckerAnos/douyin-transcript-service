@@ -1,3 +1,6 @@
+/**
+ * FFmpeg 从视频提取 16kHz 单声道 PCM WAV，满足阿里云/火山 ASR 输入格式要求。
+ */
 import ffmpeg from 'fluent-ffmpeg';
 import fs from 'node:fs/promises';
 import { audioPath } from '../utils/temp.js';

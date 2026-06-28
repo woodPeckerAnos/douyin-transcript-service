@@ -1,3 +1,6 @@
+/**
+ * 对象存储提供方注册表。ASR 需公网 URL 时用于临时上传音频，识别完成后删除。
+ */
 import { getConfig } from '../../config.js';
 import { aliyunOssStorageProvider } from './providers/aliyun-oss.js';
 import { customStorageProvider } from './providers/custom.js';

@@ -1,3 +1,4 @@
+/** 创建并启动 job-queue Worker，日志转发至 projects-log。 */
 import { createWorker, type WorkerOptions } from 'job-queue';
 import { getLogger, LOG_SERVICE } from '../logging/index.js';
 import { getQueueConfig } from './config.js';

@@ -1,3 +1,4 @@
+/** 识别去重与跳过逻辑的 env（TRANSCRIPT_VALIDATION_*） */
 import { z } from 'zod';
 import dotenv from 'dotenv';
 

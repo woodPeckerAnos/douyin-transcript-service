@@ -1,3 +1,9 @@
+/**
+ * REST 路由：批量转写 API。
+ *
+ * TRANSCRIBE_USE_QUEUE=true 且未指定 options.sync 时返回 202 并入队；
+ * 否则同步调用 batch-processor，响应体含完整 results。
+ */
 import Router from '@koa/router';
 import { z } from 'zod';
 import { getLogger, LOG_SERVICE } from '../logging/index.js';

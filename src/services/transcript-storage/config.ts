@@ -1,3 +1,4 @@
+/** 转写结果本地/DB 存储模块的 env（TRANSCRIPT_STORAGE_*） */
 import { z } from 'zod';
 import dotenv from 'dotenv';
 

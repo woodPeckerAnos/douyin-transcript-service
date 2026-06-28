@@ -1,3 +1,12 @@
+/**
+ * 识别结果持久化。职责单一：只负责读写 TranscriptRecord。
+ *
+ * 后端选择（按优先级）：
+ * - 配置了 DATABASE_URL → PostgreSQL（DbTranscriptStorage）
+ * - 否则 → 本地 JSON 文件（TRANSCRIPT_STORAGE_ENABLED 控制是否写入）
+ *
+ * load() 在存储未启用时仍可用，供校验模块跳过已识别视频时读取历史记录。
+ */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isDatabaseEnabled } from '../../db/pool.js';

@@ -1,3 +1,7 @@
+/**
+ * 结构化日志（projects-log）。API 与 Worker 使用不同 SERVICE_NAME 便于 Loki 区分。
+ * HTTP 请求日志见 logging/http-middleware.ts。
+ */
 import { createLoggerFromEnv, type Logger } from 'projects-log';
 
 export const LOG_SERVICE = {

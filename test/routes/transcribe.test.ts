@@ -116,7 +116,7 @@ describe('HTTP routes', () => {
     vi.mocked(enqueueTranscribeBatch).mockResolvedValue({
       messageId: '1700000000000-0',
       traceId: 'trace-1',
-      jobName: 'transcribe_batch',
+      jobName: 'fetch_transcript',
       total: 2,
     });
 

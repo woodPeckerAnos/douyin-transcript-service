@@ -1,3 +1,7 @@
+/**
+ * HTTP API 入口：接收批量转写请求，同步执行或由 job-queue 异步入队。
+ * 重型处理逻辑在 worker 进程（src/worker.ts）与 batch-processor 中完成。
+ */
 import Koa from 'koa';
 import bodyParser from '@koa/bodyparser';
 import { initDatabase } from './db/migrate.js';

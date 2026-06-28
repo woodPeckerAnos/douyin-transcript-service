@@ -1,3 +1,13 @@
+/**
+ * 批量转写编排层：串联校验 → 下载 → FFmpeg → ASR → 存储。
+ *
+ * 流水线（单条链接）：
+ *   1. validator.evaluate(videoId) — 已识别则跳过
+ *   2. downloadDouyinVideo → extractAudioFromVideo → runAsr
+ *   3. buildTranscriptRecord → storageBatch.save → validator.markRecognized
+ *
+ * 存储与校验模块职责分离，本文件只负责调用，不包含具体实现。
+ */
 import { extractAudioFromVideo } from './audio.js';
 import { transcribe, getAsrProvider } from './asr/index.js';
 import {
@@ -81,6 +91,7 @@ async function runAsr(audioFile: string, videoId: string): Promise<AsrTranscribe
   const provider = getAsrProvider();
   let storedObjectKey: string | undefined;
 
+  // 云端 ASR 需公网 URL：上传 OSS 后立即识别，完成后删除临时对象。
   try {
     if (provider.capabilities.requiresPublicUrl) {
       const upload = await uploadFile(audioFile, videoId);

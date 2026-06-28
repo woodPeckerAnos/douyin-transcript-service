@@ -1,3 +1,12 @@
+/**
+ * 应用级配置（ASR、OSS、服务端口等）。
+ *
+ * 注意：以下模块各自读取独立 env，不在此文件中集中管理：
+ * - transcript-storage/config.ts
+ * - transcript-validation/config.ts
+ * - queue/config.ts
+ * - logging（projects-log 的 SERVICE_NAME / LOG_LEVEL 等）
+ */
 import { z } from 'zod';
 import dotenv from 'dotenv';
 

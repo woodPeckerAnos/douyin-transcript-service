@@ -1,3 +1,11 @@
+/**
+ * 识别流程校验。职责单一：判断某 videoId 是否应继续 ASR，不负责存储正文。
+ *
+ * evaluate() 返回 proceed / skip；skip 时携带 filePath，由 batch-processor 调用 storage.load()。
+ * markRecognized() 在成功识别后登记 videoId，供后续去重。
+ *
+ * 后端选择逻辑与 transcript-storage 类似：DATABASE_URL 存在时用 DB，否则用本地 index 文件。
+ */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isDatabaseEnabled } from '../../db/pool.js';

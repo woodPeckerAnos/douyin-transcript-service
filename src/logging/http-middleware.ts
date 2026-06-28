@@ -1,3 +1,7 @@
+/**
+ * HTTP 请求日志中间件：为每个请求分配 request_id，写入 projects-log 标准字段。
+ * /health 使用 debug 级别，避免探活刷屏。
+ */
 import { randomUUID } from 'node:crypto';
 import type { Context, Next } from 'koa';
 import { getLogger, LOG_SERVICE } from './index.js';

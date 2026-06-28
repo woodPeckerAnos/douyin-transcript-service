@@ -1,3 +1,7 @@
+/**
+ * 可选 PostgreSQL 初始化：DATABASE_URL 存在时执行 db/migrations 下的 SQL。
+ * API 与 Worker 启动时均调用，保证表结构就绪。
+ */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

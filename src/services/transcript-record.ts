@@ -1,3 +1,7 @@
+/**
+ * 将 Douyin 原始 desc 与 ASR 结果组装为可持久化的 TranscriptRecord。
+ * 标题解析规则见 utils/parse-video-title.ts。
+ */
 import type { AsrTranscribeResponse } from './asr/types.js';
 import type { TranscriptRecord } from './transcript-storage/types.js';
 import { parseVideoTitle } from '../utils/parse-video-title.js';
